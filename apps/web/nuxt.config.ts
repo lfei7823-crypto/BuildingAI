@@ -221,6 +221,8 @@ export default defineNuxtConfig({
     compatibilityDate: "2025-07-20",
 
     nitro: {
+        // 设置为纯静态预设，适用于静态托管
+        preset: 'static',
         esbuild: {
             options: {
                 target: "esnext",
