@@ -22,24 +22,35 @@ export class AgentTemplateService {
      */
     private loadTemplates(): void {
         try {
-            // 尝试多个可能的路径
+            // 尝试多个可能的路径，支持开发和生产环境
             const possiblePaths = [
-                join(process.cwd(), "src/core/database/install/agent-templates.json"),
+                join(process.cwd(), "src/core/database/install/agent-templates.json"), // 开发环境
+                join(process.cwd(), "core/database/install/agent-templates.json"), // 生产环境
+                join(__dirname, "../../../../src/core/database/install/agent-templates.json"), // 相对路径
+                join(__dirname, "../../../../core/database/install/agent-templates.json"), // 生产环境相对路径
             ];
 
             let templateData: string | null = null;
             let usedPath: string | null = null;
 
             for (const path of possiblePaths) {
-                templateData = readFileSync(path, "utf-8");
-                usedPath = path;
+                try {
+                    templateData = readFileSync(path, "utf-8");
+                    usedPath = path;
+                    this.logger.log(`[√] 成功加载模板文件: ${path}`);
+                    break; // 找到有效路径后退出循环
+                } catch (fileError) {
+                    // 文件不存在，继续尝试下一个路径
+                    continue;
+                }
             }
 
             if (templateData) {
                 const parsedData = JSON.parse(templateData);
                 this.templates.push(...parsedData.templates);
+                this.logger.log(`[√] 成功加载 ${this.templates.length} 个模板`);
             } else {
-                throw new Error("无法找到模板文件");
+                throw new Error("无法找到模板文件，尝试的路径: " + possiblePaths.join(", "));
             }
         } catch (error) {
             this.logger.error(`[!] 加载模板数据失败: ${error.message}`);

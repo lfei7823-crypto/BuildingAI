@@ -17,6 +17,10 @@
             {
                 "include": "sdk/**/*",
                 "outDir": "dist"
+            },
+            {
+                "include": "src/core/database/install/*.json",
+                "outDir": "dist"
             }
         ],
         "watchAssets": true
